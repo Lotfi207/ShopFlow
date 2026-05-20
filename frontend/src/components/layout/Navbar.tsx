@@ -1,15 +1,20 @@
 'use client'
 
 import Link from 'next/link'
-import { ShoppingCart, User, Store, LayoutDashboard, LogOut } from 'lucide-react'
+import { ShoppingCart, User, LayoutDashboard, LogOut } from 'lucide-react'
 import { useAuthStore, useCartStore } from '@/store'
 import { useRouter } from 'next/navigation'
+import { useEffect, useState } from 'react'
 
 export function Navbar() {
   const { user, isAuthenticated, logout } = useAuthStore()
   const totalItems = useCartStore((s) => s.totalItems)
   const openCart = useCartStore((s) => s.openCart)
   const router = useRouter()
+
+  // Fix hydration : ne pas afficher le badge côté SSR
+  const [mounted, setMounted] = useState(false)
+  useEffect(() => setMounted(true), [])
 
   const handleLogout = () => {
     logout()
@@ -48,7 +53,7 @@ export function Navbar() {
             aria-label="Ouvrir le panier"
           >
             <ShoppingCart size={20} className="text-gray-700" />
-            {totalItems() > 0 && (
+            {mounted && totalItems() > 0 && (
               <span className="absolute -top-1 -right-1 w-5 h-5 bg-brand-600 text-white text-xs font-bold rounded-full flex items-center justify-center">
                 {totalItems() > 9 ? '9+' : totalItems()}
               </span>

@@ -10,7 +10,17 @@ export const api = axios.create({
 // Injecter automatiquement le token JWT dans chaque requête
 api.interceptors.request.use((config) => {
   if (typeof window !== 'undefined') {
-    const token = localStorage.getItem('shopflow_token')
+    // Source 1 : clé directe écrite par setAuth()
+    let token = localStorage.getItem('shopflow_token')
+
+    // Source 2 : store Zustand persisté (fallback si la clé directe est absente)
+    if (!token) {
+      try {
+        const raw = localStorage.getItem('shopflow-auth')
+        if (raw) token = JSON.parse(raw)?.state?.token ?? null
+      } catch {}
+    }
+
     if (token) config.headers.Authorization = `Bearer ${token}`
   }
   return config
